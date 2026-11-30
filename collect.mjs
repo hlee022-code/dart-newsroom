@@ -37,7 +37,7 @@ try {
       if(typeof corp_name!=='string' || typeof report_nm!=='string' || typeof rcept_no!=='string' || !/^\d{14}$/.test(rcept_no) || typeof rcept_dt!=='string' || !/^\d{8}$/.test(rcept_dt)) throw new Error('Unexpected public filing fields.');
       if(seen.has(rcept_no)) continue;
       seen.add(rcept_no);
-      if(!excluded.test(report_nm) && (high.test(report_nm) || medium.test(report_nm))) candidates.push({corp_name,report_nm:report_nm.trim(),rcept_no,rcept_dt});
+      if(corp_name === '인바이오젠' || (!excluded.test(report_nm) && (high.test(report_nm) || medium.test(report_nm)))) candidates.push({corp_name,report_nm:report_nm.trim(),rcept_no,rcept_dt});
     }
   }
   const data={generated_at_kst:new Date().toISOString(),window,total_disclosures:seen.size,candidates};
