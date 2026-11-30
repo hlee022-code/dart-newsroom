@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DART 취재 대시보드</title>
+<style>
+:root{--navy:#102239;--navy-dark:#0a182b;--ink:#142339;--muted:#50637a;--line:#dce4ed;--base:#f2f5f9;--paper:#fff;--accent:#00796e;--accent-bg:#e4f4ef;--amber:#8b4f0c;--amber-bg:#fff1d9;--focus:#3176cd;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--base)}
+*{box-sizing:border-box}body{margin:0;line-height:1.55}button,input,select,textarea{font:inherit}button,select,a{touch-action:manipulation}a{color:#086098;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}[hidden]{display:none!important}button{cursor:pointer}button:disabled{cursor:wait;opacity:.7}.wrap{width:min(100% - 48px,1440px);margin:auto}.top{background:var(--navy-dark);color:white;border-bottom:1px solid #314178}
+.top .wrap{display:flex;min-height:70px;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}.mark{display:grid;place-items:center;width:38px;height:38px;background:#39d4b7;color:#062d29;border-radius:9px;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:-.08em}
+.top a{color:#e5edf7;font-size:.875rem}.hero{background:var(--navy);color:#fff;padding:36px 0 58px}.hero-row{display:flex;align-items:end;justify-content:space-between;gap:22px}.hero h1{font-size:clamp(1.85rem,4vw,3.2rem);margin:0;line-height:1.2;letter-spacing:-.055em}.hero p{margin:9px 0 0;color:#bfd0e5;font-size:1rem}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:7px 13px;font-size:.875rem;font-weight:740;text-decoration:none;white-space:nowrap}.btn:hover{background:#edf2f7}.btn.main{background:#39d4b7;color:#092b28;border-color:#39d4b7}.btn.main:hover{background:#78e8d4}.btn.quiet{background:transparent;color:#fff;border-color:#8295ab}.btn.quiet:hover{background:#233a55}
+.overview{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:12px;margin-top:-30px;position:relative}.tile{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 15px #10223908}.tile div:first-child{font-size:.875rem;color:var(--muted);font-weight:650}.metric{font-size:1.42rem;line-height:1.25;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:4px 0}.small{font-size:.875rem;color:var(--muted)}.tight{margin:5px 0 0}.notice{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #bcded6;background:#edf9f6;color:#18574d;border-radius:10px;padding:10px 14px;margin:14px 0 16px;font-size:.9rem}.notice.warning{background:#fff7e6;color:#754715;border-color:#f0dab7}
+.workspace{display:grid;grid-template-columns:minmax(360px,1.12fr) minmax(320px,.88fr);align-items:start;gap:16px;margin-bottom:24px}.panel{min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--paper);overflow:hidden;box-shadow:0 3px 12px #10223907}.panelhead{padding:15px 16px 11px;border-bottom:1px solid var(--line)}h2,h3{margin:0;color:var(--ink);letter-spacing:-.035em}h2{font-size:1.17rem}h3{font-size:1rem}.headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.filters{display:grid;grid-template-columns:minmax(110px,1.45fr) repeat(3,minmax(78px,1fr));gap:8px;margin-top:11px}.filters label,.field{display:grid;gap:3px;color:var(--muted);font-size:.875rem;font-weight:650}.control{width:100%;min-width:0;min-height:40px;border:1px solid #cbd7e4;border-radius:7px;color:var(--ink);background:#fff;padding:7px 8px}.control::placeholder{color:#607188}.control:focus{border-color:var(--focus)}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px 16px 0;border-bottom:1px solid var(--line)}.tab{border:0;border-bottom:3px solid transparent;color:var(--muted);background:none;padding:7px 8px;font-size:.875rem;font-weight:700}.tab[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}.list{min-height:250px;max-height:680px;overflow:auto}.item{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;text-align:left;background:#fff;border:0;border-bottom:1px solid #e7edf3;padding:10px 16px;color:var(--ink)}.item:hover{background:#f3f7fb}.item[aria-pressed=true]{background:#edf8f6;box-shadow:inset 3px 0 var(--accent)}.item .name{font-size:.88rem;font-weight:790}.item .title{font-weight:680;grid-column:1/-1;overflow-wrap:anywhere}.item .meta{font-size:.82rem;color:var(--muted);grid-column:1/-1}.badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pill{display:inline-block;white-space:nowrap;padding:1px 7px;border-radius:99px;font-size:.79rem;color:#32465f;background:#edf2f7;font-weight:730}.pill.high{background:var(--amber-bg);color:var(--amber)}.pill.green{background:var(--accent-bg);color:#075d53}.empty{padding:30px 18px;color:var(--muted)}
+.detail{padding:17px;scroll-margin-top:12px}.detail h2{font-size:1.35rem;overflow-wrap:anywhere;line-height:1.4;margin:5px 0}.detail .block{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.detail .meta{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:.875rem;color:var(--muted);margin:8px 0 12px}.detail .control{font-size:.92rem}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.compare-grid textarea{min-height:88px;resize:vertical}.field textarea{min-height:85px;resize:vertical}.compare-result{margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}.diff{margin:6px 0;padding:5px 8px;border-radius:5px;border:1px solid var(--line)}.diff.before{background:#fff2ec;color:#73351d}.diff.after{background:#e7f7ed;color:#1c5b3b}.footer{margin:0 auto 22px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:970px){.workspace{grid-template-columns:minmax(300px,1fr) minmax(280px,.9fr)}.filters{grid-template-columns:1fr 1fr}.overview{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:690px){.wrap{width:calc(100% - 26px)}.top .wrap{min-height:57px}.hero{padding:24px 0 47px}.hero-row{align-items:start;flex-direction:column}.workspace{grid-template-columns:1fr}.overview{gap:7px}.tile{padding:10px}.metric{font-size:1.18rem}.notice{align-items:start;flex-direction:column;gap:6px}.list{max-height:480px}.compare-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">D.</span>OpenDART</div><a href="https://github.com/hlee022-code/dart-newsroom/blob/main/data.json" target="_blank" rel="noopener noreferrer">공개 조회 데이터</a></div></header>
+<section class="hero"><div class="wrap hero-row"><div><h1>DART 취재 대시보드</h1><p>의료기기·바이오 공시 후보 검토</p></div><div class="actions"><button id="refresh" class="btn main" type="button">최신 결과 확인</button><button id="import" class="btn quiet" type="button">JSON 가져오기</button><input id="file" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1"></div></div></section>
+<main class="wrap">
+<section class="overview" aria-label="조회 현황"><div class="tile"><div>마지막 성공 조회</div><div class="metric" id="checked">—</div><div class="small" id="window">한국시간</div></div><div class="tile"><div>조회 공시</div><div class="metric" id="total">—</div><div class="small">해당 기간 전체 공시</div></div><div class="tile"><div>검토 후보</div><div class="metric" id="review-count">—</div><div class="small">의료기기·바이오 분야 우선 확인</div></div><div class="tile"><div>미분류 후보</div><div class="metric" id="other-count">—</div><div class="small">업종과 기사 가치 추가 확인</div></div></section>
+<p id="notice" class="notice" role="status"></p>
+<div class="workspace">
+<section class="panel" aria-labelledby="queue-title"><div class="panelhead"><div class="headrow"><h2 id="queue-title">공시 후보</h2><span id="results" class="small" aria-live="polite"></span></div><div class="filters">
+<label>검색<input class="control" id="search" type="search" placeholder="회사명 · 공시명 · 접수번호"></label><label>접수일<select class="control" id="date"><option value="all">당일·전날</option><option value="today">당일</option><option value="previous">전날</option></select></label><label>공시 유형<select class="control" id="type"><option value="all">전체</option><option>공급·계약</option><option>임상·허가</option><option>소송·법원</option><option>지분·자금</option><option>기타</option></select></label><label>우선순위<select class="control" id="priority"><option value="all">전체</option><option>높음</option><option>중간</option></select></label>
+</div></div><div class="tabs" aria-label="공시 그룹"><button class="tab" data-group="all" aria-pressed="true">전체</button><button class="tab" data-group="review" aria-pressed="false">검토 후보</button><button class="tab" data-group="unclassified" aria-pressed="false">미분류</button><button class="tab" data-group="saved" aria-pressed="false">저장한 공시</button></div><div id="list" class="list"></div></section>
+<aside class="panel detail" id="detail" aria-label="공시 상세"></aside>
+</div>
+<footer class="small footer">조회 건수는 전체 접수 공시이며, 목록에는 제목 기준으로 선별된 후보가 표시됩니다. 취재 메모는 이 브라우저에 저장됩니다.</footer>
+</main>
+<script id="initial-data" type="application/json">{
+  "generated_at_kst": "2026-11-30T12:51:37.614054+09:00",
+  "window": [
+    "2026-11-29",
+    "2026-11-30"
+  ],
+  "total_disclosures": 787,
+  "candidates": [
+    {
+      "corp_name": "씨브이네트",
+      "report_nm": "[기재정정]지급수단별ㆍ지급기간별지급금액및분쟁조정기구에관한사항",
+      "rcept_no": "20261127002022",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "씨브이네트",
+      "report_nm": "[기재정정]지급수단별ㆍ지급기간별지급금액및분쟁조정기구에관한사항",
+      "rcept_no": "20261127002025",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "씨브이네트",
+      "report_nm": "[기재정정]지급수단별ㆍ지급기간별지급금액및분쟁조정기구에관한사항",
+      "rcept_no": "20261127002026",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "현대오토펀딩제오차유동화전문유한회사",
+      "report_nm": "[기재정정]자산유동화관련중요사항발생등보고서(기타)",
+      "rcept_no": "20261127002029",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "드림인사이트",
+      "report_nm": "[기재정정]주요사항보고서(유상증자결정)",
+      "rcept_no": "20261127002030",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "씨브이네트",
+      "report_nm": "[기재정정]지급수단별ㆍ지급기간별지급금액및분쟁조정기구에관한사항",
+      "rcept_no": "20261127002031",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "썬테크",
+      "report_nm": "[기재정정]주요사항보고서(유상증자결정)",
+      "rcept_no": "20261127002032",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "세븐브로이맥주",
+      "report_nm": "주요사항보고서(감자결정)",
+      "rcept_no": "20261127002034",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "썬테크",
+      "report_nm": "[첨부정정]주요사항보고서(유상증자결정)",
+      "rcept_no": "20261127002037",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "썬테크",
+      "report_nm": "[첨부정정]주요사항보고서(유상증자결정)",
+      "rcept_no": "20261127002038",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "대구백화점",
+      "report_nm": "[기재정정]주요사항보고서(유형자산양도결정)",
+      "rcept_no": "20261127002039",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "피노",
+      "report_nm": "주요사항보고서(유상증자결정)",
+      "rcept_no": "20261127002040",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "셀루메드",
+      "report_nm": "[기재정정]주식등의대량보유상황보고서(일반)",
+      "rcept_no": "20261130000034",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "디케이앤디",
+      "report_nm": "주요사항보고서(자기주식취득신탁계약체결결정)",
+      "rcept_no": "20261130000162",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "차이커뮤니케이션",
+      "report_nm": "주요사항보고서(자기주식취득신탁계약체결결정)",
+      "rcept_no": "20261130000374",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "크림",
+      "report_nm": "[기재정정]주요주주의주식보유변동",
+      "rcept_no": "20261130000404",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "제이앤씨인베스트먼트",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000480",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "한화손해보험",
+      "report_nm": "[기재정정]분기보고서 (2026.09)",
+      "rcept_no": "20261130000485",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "모보",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000504",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "엠엔큐투자파트너스",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000519",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "에스비디인베스트먼트",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000538",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "더블유앤씨인베스트먼트",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000563",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "케이티서비스남부",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000601",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "엘에스엠트론",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000617",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "슈피겐코리아",
+      "report_nm": "주요사항보고서(무상증자결정)",
+      "rcept_no": "20261130000621",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "코리안리",
+      "report_nm": "[기재정정]분기보고서 (2026.09)",
+      "rcept_no": "20261130000675",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "김해대동물류",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000676",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "교보에스비아이저축은행",
+      "report_nm": "[기재정정]대규모기업집단현황공시[분기별공시(개별회사용)]",
+      "rcept_no": "20261130000707",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "휴니드테크놀러지스",
+      "report_nm": "주요사항보고서(자기주식취득신탁계약체결결정)",
+      "rcept_no": "20261130000749",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "에이비엘생명보험",
+      "report_nm": "[기재정정]분기보고서 (2026.09)",
+      "rcept_no": "20261130000786",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "삼성증권",
+      "report_nm": "기업가치제고계획(자율공시)              (2026)",
+      "rcept_no": "20261130800261",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "DL이앤씨",
+      "report_nm": "투자판단관련주요경영사항              ",
+      "rcept_no": "20261130800288",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "DL",
+      "report_nm": "투자판단관련주요경영사항(자회사의 주요경영사항)              ",
+      "rcept_no": "20261130800315",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "현대건설",
+      "report_nm": "[기재정정]단일판매ㆍ공급계약체결(자율공시)              ",
+      "rcept_no": "20261130800330",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "IPARK현대산업개발",
+      "report_nm": "투자판단관련주요경영사항              ",
+      "rcept_no": "20261130800350",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "HDC",
+      "report_nm": "투자판단관련주요경영사항(자회사의 주요경영사항)              ",
+      "rcept_no": "20261130800359",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "한신공영",
+      "report_nm": "단일판매ㆍ공급계약체결              ",
+      "rcept_no": "20261130800369",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "IPARK현대산업개발",
+      "report_nm": "투자판단관련주요경영사항              ",
+      "rcept_no": "20261130800415",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "HDC",
+      "report_nm": "투자판단관련주요경영사항(자회사의 주요경영사항)              ",
+      "rcept_no": "20261130800417",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "한미반도체",
+      "report_nm": "[기재정정]신규시설투자등(자율공시)              ",
+      "rcept_no": "20261130800418",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "라이콤",
+      "report_nm": "단일판매ㆍ공급계약체결              ",
+      "rcept_no": "20261130900296",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "윈하이텍",
+      "report_nm": "단일판매ㆍ공급계약체결              ",
+      "rcept_no": "20261130900323",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "아이엘",
+      "report_nm": "[기재정정]신규시설투자등              ",
+      "rcept_no": "20261130900349",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "디바이스",
+      "report_nm": "[기재정정]단일판매ㆍ공급계약체결(자율공시)              ",
+      "rcept_no": "20261130900352",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "아나패스",
+      "report_nm": "[기재정정]최대주주변경을수반하는주식담보제공계약체결              ",
+      "rcept_no": "20261130900365",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "윈하이텍",
+      "report_nm": "[기재정정]단일판매ㆍ공급계약체결              ",
+      "rcept_no": "20261130900374",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "세보엠이씨",
+      "report_nm": "[기재정정]단일판매ㆍ공급계약체결(자율공시)              ",
+      "rcept_no": "20261130900378",
+      "rcept_dt": "20261130"
+    },
+    {
+      "corp_name": "스카이랩스",
+      "report_nm": "[기재정정]단일판매ㆍ공급계약체결              ",
+      "rcept_no": "20261130900404",
+      "rcept_dt": "20261130"
+    }
+  ]
+}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const repoResult = 'https://github.com/hlee022-code/dart-newsroom/blob/main/data.json';
+const dartUrl = id => 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + id;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const keyPattern = /^\d{14}$/;
+const number = new Intl.NumberFormat('ko-KR');
+const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const sourceEndpoint='https://raw.githubusercontent.com/hlee022-code/dart-newsroom/main/data.json';
+const medicalNames=new Set('셀루메드 스카이랩스 에스디바이오센서 바이오노트 프로티나 엔젠바이오 큐리옥스바이오시스템즈 노을 인피니트헬스케어 라메디텍 루닛 뷰노 뉴로핏 메쥬 고영 큐렉소 바이오다인 진시스템 바디텍메드 신테카바이오 코아스템켐온 지노믹트리 진매트릭스 젠큐릭스 제테마 클래시스 원텍 하이로닉 파마리서치 씨젠 휴젤 엘앤씨바이오 아이센스 인바디 오스템임플란트 덴티움 덴티스 레이 아이빔테크놀로지 알테오젠 펩트론 에이비엘바이오 유바이오로직스 에스티팜 삼성바이오로직스 셀트리온 오스코텍 안트로젠 바이오에프디엔씨'.split(' '));
+const highTitle=/소송|판결|손해배상|가집행|판매중단|영업정지|생산중단|공급계약|단일판매|임상시험|품목허가|회수|리콜|상장폐지|최대주주변경|신규시설투자|투자판단관련주요경영사항|합병|유상증자/;
+const noteKey = 'opendart-newsroom-notes-v1';
+const dataKey = 'opendart-newsroom-snapshot-v1';
+function stored(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+function classify(title) {
+  if (/공급|판매|계약|기술이전/.test(title)) return '공급·계약';
+  if (/임상|허가|승인|회수|리콜/.test(title)) return '임상·허가';
+  if (/소송|판결|법원|가집행|손해배상/.test(title)) return '소송·법원';
+  if (/증자|사채|지분|주식|주주|자금|합병|차입/.test(title)) return '지분·자금';
+  return '기타';
+}
+function validate(input) {
+  if (!input || !Array.isArray(input.candidates) || input.candidates.length > 12000 ||
+      !Array.isArray(input.window) || input.window.length !== 2 || !input.window.every(x => typeof x === 'string' && datePattern.test(x)) ||
+      typeof input.generated_at_kst !== 'string' || !/(?:Z|[+-]\d{2}:\d{2})$/.test(input.generated_at_kst) ||
+      !Number.isFinite(Date.parse(input.generated_at_kst)) ||
+      !Number.isInteger(input.total_disclosures) || input.total_disclosures < 0) {
+    throw new Error('OpenDART 수집 결과 형식과 일치하지 않습니다.');
+  }
+  const byId = new Map();
+  input.candidates.forEach(row => {
+    if (!row || typeof row.rcept_no !== 'string' || !keyPattern.test(row.rcept_no) ||
+        typeof row.rcept_dt !== 'string' || !/^\d{8}$/.test(row.rcept_dt) ||
+        typeof row.corp_name !== 'string' || typeof row.report_nm !== 'string') throw new Error('공시번호·접수일·후보 분류를 확인해 주세요.');
+    byId.set(row.rcept_no, {
+      rcept_no:row.rcept_no,rcept_dt:row.rcept_dt,group:medicalNames.has(row.corp_name.trim()) ? 'review' : 'unclassified',
+      priority:highTitle.test(row.report_nm) ? '높음' : '중간',
+      corp_name:row.corp_name.trim().slice(0,200),report_nm:row.report_nm.trim().slice(0,350),
+      stock_code:typeof row.stock_code === 'string' ? row.stock_code.slice(0,12) : '',
+    });
+  });
+  return {generated_at_kst:input.generated_at_kst,window:input.window,total_disclosures:input.total_disclosures,candidates:[...byId.values()]};
+}
+function fromStorage() {
+  for (const value of [stored(dataKey, null), JSON.parse($('initial-data').textContent)]) {
+    try { return validate(value); } catch {}
+  }
+  return null;
+}
+let dataset = fromStorage();
+let notes = Object.assign(Object.create(null), stored(noteKey, {}));
+let selected = null;
+let group = 'all';
+function expired(value) {
+  return Date.now()-Date.parse(value.generated_at_kst)>90*60*1000;
+}
+let sourceMessage = dataset ? '저장된 조회 결과입니다. 최신 결과를 확인하거나 새 JSON을 가져올 수 있습니다.' : '수집 결과를 불러오면 공시 후보와 마지막 성공 시각이 표시됩니다.';
+let isWarning = !dataset || expired(dataset);
+if (dataset && isWarning) sourceMessage+=' · 마지막 성공 조회 후 90분 이상 경과';
+const statuses = ['미검토','원문 확인 중','발제 후보','검토 완료','제외'];
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function link(text, href, cls) {
+  const node = element('a', text, cls);
+  node.href = href; node.target = '_blank'; node.rel = 'noopener noreferrer';
+  return node;
+}
+function dateLabel(s) { return s.length === 8 ? s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6) : s; }
+function showNotice(message, warning = false) { sourceMessage = message; isWarning = warning; renderNotice(); }
+function renderNotice() {
+  $('notice').classList.toggle('warning', isWarning);
+  $('notice').replaceChildren(element('span', sourceMessage));
+  if (isWarning) $('notice').append(link('수집 결과 열기', repoResult));
+}
+function renderMetrics() {
+  $('checked').textContent = dataset ? time.format(new Date(dataset.generated_at_kst)) : '—';
+  $('window').textContent = dataset ? dataset.window.join(' ~ ') : '한국시간';
+  $('total').textContent = dataset ? number.format(dataset.total_disclosures) : '—';
+  $('review-count').textContent = dataset ? number.format(dataset.candidates.filter(row => row.group === 'review').length) : '—';
+  $('other-count').textContent = dataset ? number.format(dataset.candidates.filter(row => row.group === 'unclassified').length) : '—';
+}
+function filtered() {
+  const search = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filterType = $('type').value;
+  const priority = $('priority').value;
+  const date = $('date').value;
+  const full = dataset?.candidates ?? [];
+  const current = new Set(full.map(row => row.rcept_no));
+  const saved = Object.values(notes).filter(note => note?.saved && note.filing && keyPattern.test(note.filing.rcept_no));
+  const records = group === 'saved' ? [...full, ...saved.map(note => note.filing).filter(row => !current.has(row.rcept_no))] : full;
+  return records.filter(row => {
+    if (group === 'saved' && !notes[row.rcept_no]?.saved) return false;
+    if (group !== 'saved' && group !== 'all' && row.group !== group) return false;
+    const day = date === 'today' ? dataset?.window[1] : dataset?.window[0];
+    if (date !== 'all' && dateLabel(row.rcept_dt) !== day) return false;
+    if (filterType !== 'all' && classify(row.report_nm) !== filterType) return false;
+    if (priority !== 'all' && row.priority !== priority) return false;
+    const text = [row.corp_name,row.report_nm,row.rcept_no,row.stock_code].join(' ').toLowerCase();
+    return search.every(term => text.includes(term));
+  }).sort((a,b) => b.rcept_dt.localeCompare(a.rcept_dt) ||
+    Number(b.group === 'review') - Number(a.group === 'review') ||
+    Number(b.priority === '높음') - Number(a.priority === '높음') || b.rcept_no.localeCompare(a.rcept_no));
+}
+function rowButton(row) {
+  const btn = element('button', undefined, 'item');
+  btn.type = 'button'; btn.dataset.filing = row.rcept_no;
+  btn.setAttribute('aria-pressed', String(row.rcept_no === selected));
+  const badges = element('span',undefined,'badges');
+  badges.append(element('span',row.priority,'pill '+(row.priority === '높음' ? 'high' : '')));
+  if (row.group === 'unclassified') badges.append(element('span','미분류','pill'));
+  if (notes[row.rcept_no]?.saved) badges.append(element('span','저장됨','pill green'));
+  const status = notes[row.rcept_no]?.status;
+  btn.append(element('span',row.corp_name,'name'),badges,element('span',row.report_nm,'title'),
+    element('span',[dateLabel(row.rcept_dt),row.rcept_no,status].filter(Boolean).join(' · '),'meta'));
+  btn.addEventListener('click', () => {
+    selected = row.rcept_no; renderList(); renderDetail(row);
+    if (matchMedia('(max-width:690px)').matches) $('detail').scrollIntoView({block:'start'});
+    $('list').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  });
+  return btn;
+}
+function renderList(rows = filtered()) {
+  $('results').textContent = number.format(rows.length) + '건';
+  if (!rows.length) {
+    const label = group === 'saved' ? '저장한 공시가 없습니다.' : dataset ? '조건에 맞는 공시 후보가 없습니다.' : 'JSON을 가져오거나 최신 결과를 확인해 주세요.';
+    $('list').replaceChildren(element('p',label,'empty'));
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  rows.forEach(row => fragment.append(rowButton(row)));
+  $('list').replaceChildren(fragment);
+}
+function field(label, input) {
+  const node = element('label',label,'field');
+  node.append(input); return node;
+}
+function input(tag, value, placeholder) {
+  const node = element(tag,undefined,'control');
+  node.value = value; if (placeholder) node.placeholder = placeholder;
+  return node;
+}
+function button(text, onClick) {
+  const node = element('button',text,'btn');
+  node.type = 'button'; node.addEventListener('click',onClick); return node;
+}
+function lines(text) {
+  return text.split(/\n/).map(line => line.replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+function diff(before, after) {
+  const left = lines(before), right = lines(after);
+  if (!left.length || !right.length) return [];
+  const count = items => items.reduce((counts, line) => counts.set(line,(counts.get(line)??0)+1),new Map());
+  function unmatched(items, available, side) {
+    const changes=[];
+    for (const line of items) {
+      const remaining=available.get(line)??0;
+      if (remaining) available.set(line,remaining-1);
+      else changes.push({side,line});
+    }
+    return changes;
+  }
+  return unmatched(left,count(right),'before').concat(unmatched(right,count(left),'after'));
+}
+function renderDetail(row) {
+  const detail = $('detail');
+  if (!row) { detail.replaceChildren(element('h2','공시 상세'),element('p','목록에서 공시를 선택해 원문을 열고 취재 메모를 기록하세요.','small')); return; }
+  const note = notes[row.rcept_no] ?? {};
+  const header = element('div');
+  header.append(element('div',row.corp_name,'small'),element('h2',row.report_nm));
+  const meta = element('div',undefined,'meta');
+  meta.append(...[dateLabel(row.rcept_dt),row.rcept_no,row.stock_code,classify(row.report_nm)].filter(Boolean).map(x=>element('span',x)));
+  const actions = element('div',undefined,'actions');
+  const saveFiling = button(note.saved ? '저장 취소' : '공시 저장', () => {
+    writeNote({saved:!notes[row.rcept_no]?.saved}); saveFiling.textContent = notes[row.rcept_no]?.saved ? '저장 취소' : '공시 저장';
+    renderList();
+  });
+  actions.append(link('DART 원문',dartUrl(row.rcept_no),'btn'),saveFiling);
+  header.append(meta,actions);
+  const review = element('section',undefined,'block');
+  review.append(element('h3','취재 메모'));
+  const status = input('select','','');
+  statuses.forEach(value => status.append(new Option(value,value)));
+  status.value = statuses.includes(note.status) ? note.status : statuses[0];
+  const report = input('textarea',note.text ?? '','확인한 변경 사항과 추가 취재 질문');
+  const savedStatus = element('p','', 'small tight'); savedStatus.setAttribute('role','status');
+  const editFields = element('div',undefined,'formrow');
+  editFields.append(field('검토 상태',status),field('취재 메모',report));
+  review.append(editFields,button('메모 저장', () => {
+    writeNote({status:status.value,text:report.value}); renderList();
+  }),savedStatus);
+  const compare = element('section',undefined,'block');
+  compare.append(element('h3','최초 공시와 정정 공시 비교'),
+   element('p','최초 공시 접수번호를 입력하면 원문을 나란히 열 수 있습니다. 비교할 대목을 붙여넣으면 바뀐 줄을 표시합니다.','small tight'));
+  const original = input('input',note.original ?? '','14자리 접수번호'); original.inputMode='numeric';original.maxLength=14;original.autocomplete='off';
+  const originalLink=link('최초 공시 원문','#','btn'); originalLink.hidden=true;
+  const originalStatus=element('p','', 'small tight'); originalStatus.setAttribute('role','status');
+  function showOriginal() {
+    const id=original.value.trim();
+    originalLink.hidden=!keyPattern.test(id)||id===row.rcept_no;
+    if (!originalLink.hidden) originalLink.href=dartUrl(id);
+    originalStatus.textContent=id && originalLink.hidden ? '현재 공시와 다른 14자리 접수번호를 입력하세요.' : '';
+  }
+  original.addEventListener('input',showOriginal);
+  showOriginal();
+  compare.append(field('최초 공시 접수번호',original),originalLink,originalStatus);
+  const texts=element('div',undefined,'compare-grid');
+  const oldText=input('textarea',note.before ?? '','정정 전 문구'), newText=input('textarea',note.after ?? '','정정 후 문구');
+  oldText.maxLength=newText.maxLength=12000;
+  texts.append(field('정정 전',oldText),field('정정 후',newText));
+  const output=element('div',undefined,'compare-result');output.setAttribute('aria-live','polite');
+  compare.append(texts,button('변경 줄 비교 및 저장', () => {
+    if (!oldText.value.trim() || !newText.value.trim()) {
+      if (keyPattern.test(original.value.trim()) && original.value.trim()!==row.rcept_no) {
+        writeNote({original:original.value.trim()});
+        output.textContent='최초 공시 접수번호를 저장했습니다. 줄 비교는 정정 전후 문구를 모두 붙여넣으면 표시됩니다.';
+      } else output.textContent='정정 전후 문구를 모두 붙여넣어 주세요.';
+      return;
+    }
+    writeNote({original:keyPattern.test(original.value.trim())&&original.value.trim()!==row.rcept_no?original.value.trim():'',before:oldText.value,after:newText.value});
+    const changes=diff(oldText.value,newText.value);
+    output.replaceChildren(...(changes.length ? changes.map(({side,line})=>element('p',(side==='before'?'삭제 · ':'추가 · ')+line,'diff '+side)) : [element('p','문구 차이 없음','small')]));
+  }),output);
+  function writeNote(change) {
+    notes[row.rcept_no] = {...notes[row.rcept_no],...change,filing:row};
+    const ok=save(noteKey,notes);
+    savedStatus.textContent=ok?'이 브라우저에 저장했습니다.':'브라우저에 저장할 수 없어 이 화면에서만 유지됩니다.';
+  }
+  detail.replaceChildren(header,review,compare);
+}
+function refreshView(forceDetail = false) {
+  const rows=filtered();
+  const row=rows.find(item=>item.rcept_no===selected) ?? rows[0];
+  const next=row?.rcept_no??null;
+  const updateDetail=forceDetail===true || next!==selected || !$('detail').childNodes.length;
+  selected=next;
+  renderMetrics();renderNotice();renderList(rows);
+  if (updateDetail) renderDetail(row);
+}
+function install(data, origin) {
+  const normalized=validate(data);
+  if (dataset && Date.parse(normalized.generated_at_kst)<Date.parse(dataset.generated_at_kst)) {
+    showNotice('가져온 파일은 현재 화면의 결과보다 이전 조회분입니다. 최신 결과를 유지했습니다.',true);return;
+  }
+  dataset=normalized;
+  const ok=save(dataKey,normalized);
+  sourceMessage=origin + (ok?'':' · 브라우저 저장 불가');
+  isWarning=expired(normalized);
+  if (isWarning) sourceMessage+=' · 마지막 성공 조회 후 90분 이상 경과';
+  refreshView();
+}
+async function refreshData() {
+  const btn=$('refresh');btn.disabled=true;
+  try {
+    if (location.protocol==='file:') throw new Error('로컬 파일에서는 GitHub 수집 결과 JSON을 가져와 갱신할 수 있습니다.');
+    const response=await fetch(sourceEndpoint+'?check='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if (response.status===404) throw new Error('첫 자동 수집 결과를 기다리고 있습니다.');
+    const data=await response.json();
+    if (!response.ok) throw new Error('최신 결과를 읽지 못했습니다.');
+    if (dataset?.generated_at_kst===data.generated_at_kst) {
+      showNotice(expired(dataset)?'마지막 성공 조회 후 90분 이상 경과했습니다.':'최신 수집 결과를 표시합니다.',expired(dataset));
+    } else install(data,'최신 수집 결과를 불러왔습니다.');
+  } catch(error) {
+    const hint=error instanceof SyntaxError||error instanceof TypeError||error.name==='TimeoutError'
+      ? '자동 연결을 확인할 수 없습니다. GitHub 수집 결과 JSON을 가져올 수 있습니다.' : error.message;
+    showNotice(hint+(dataset?' 저장된 결과를 표시합니다.':''),true);
+  } finally {btn.disabled=false;}
+}
+for (const id of ['search','date','type','priority']) $(id).addEventListener(id==='search'?'input':'change',refreshView);
+document.querySelectorAll('[data-group]').forEach(btn=>btn.addEventListener('click',()=>{
+  group=btn.dataset.group;
+  document.querySelectorAll('[data-group]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===btn)));
+  refreshView();
+}));
+$('import').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size>8_000_000) throw new Error('파일은 8MB 이하만 가져올 수 있습니다.');
+    install(JSON.parse(await file.text()),'GitHub 수집 결과 파일을 가져왔습니다.');
+  } catch (error) { showNotice(error instanceof SyntaxError?'JSON 파일 형식이 올바르지 않습니다.':error.message,true); }
+  finally {event.target.value='';}
+});
+$('refresh').addEventListener('click',refreshData);
+refreshView();
+if (location.protocol!=='file:') { refreshData(); setInterval(refreshData, 60000); }
+</script>
+</body>
+</html>
