@@ -594,25 +594,24 @@ function install(data, origin) {
   refreshView();
 }
 async function refreshData(fromButton = false) {
-  const btn=$('refresh');btn.disabled=true;
+  const btn = $('refresh');
+  if (btn.disabled) return;
+  btn.disabled = true;
   try {
-    if (location.protocol==='file:') throw new Error('로컬 파일에서는 GitHub 수집 결과 JSON을 가져와 갱신할 수 있습니다.');
-    const response=await fetch(sourceEndpoint+'?check='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(12000)});
-    if (response.status===404) throw new Error('첫 자동 수집 결과를 기다리고 있습니다.');
-    const data=await response.json();
-    if (!response.ok) throw new Error('최신 결과를 읽지 못했습니다.');
-    if (dataset?.generated_at_kst===data.generated_at_kst) {
-      validate(data);
-      showNotice(expired(dataset)?'공시 수집 후 90분 이상 경과했습니다.':'최신 수집 결과를 표시합니다.',expired(dataset));
-    } else install(data,'최신 수집 결과를 불러왔습니다.');
+    if (fromButton) showNotice('OpenDART에서 최신 공시를 조회하고 있습니다.', false);
+    const response = fromButton
+      ? await fetch('https://dart-newsroom-live.corea022.workers.dev/refresh', {method:'POST', cache:'no-store', signal:AbortSignal.timeout(90000)})
+      : await fetch(sourceEndpoint, {cache:'no-store', signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error('조회 서버 응답 오류 (' + response.status + ')');
+    const data = await response.json();
+    if (!fromButton && dataset && Date.parse(dataset.generated_at_kst) >= Date.parse(data.generated_at_kst)) return;
+    install(data, fromButton ? 'OpenDART 최신 공시 조회를 완료했습니다.' : '저장된 수집 결과를 불러왔습니다.');
     if (fromButton && dataset?.generated_at_kst === data.generated_at_kst) {
       buttonCheckedAt = Date.now();
       renderMetrics();
     }
   } catch(error) {
-    const hint=error instanceof SyntaxError||error instanceof TypeError||error.name==='TimeoutError'
-      ? '자동 연결을 확인할 수 없습니다. GitHub 수집 결과 JSON을 가져올 수 있습니다.' : error.message;
-    showNotice(hint+(dataset?' 저장된 결과를 표시합니다.':''),true);
+    showNotice('조회 실패 · ' + error.message + (dataset ? ' · 기존 결과를 표시합니다.' : ''), true);
   } finally {btn.disabled=false;}
 }
 for (const id of ['search','date','type','priority']) $(id).addEventListener(id==='search'?'input':'change',refreshView);
@@ -633,7 +632,7 @@ $('file').addEventListener('change',async event=>{
 });
 $('refresh').addEventListener('click',()=>refreshData(true));
 refreshView();
-if (location.protocol!=='file:') { refreshData(); setInterval(refreshData, 60000); }
+if (location.protocol!=='file:') { refreshData(); }
 </script>
 </body>
 </html>
