@@ -23,7 +23,7 @@
 <header class="top"><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">D.</span>OpenDART</div><a href="https://github.com/hlee022-code/dart-newsroom/blob/main/data.json" target="_blank" rel="noopener noreferrer">공개 조회 데이터</a></div></header>
 <section class="hero"><div class="wrap hero-row"><div><h1>DART 취재 대시보드</h1><p>의료기기·바이오 공시 후보 검토</p></div><div class="actions"><button id="refresh" class="btn main" type="button">최신 결과 확인</button><button id="import" class="btn quiet" type="button">JSON 가져오기</button><input id="file" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1"></div></div></section>
 <main class="wrap">
-<section class="overview" aria-label="조회 현황"><div class="tile"><div>마지막 성공 조회</div><div class="metric" id="checked">—</div><div class="small" id="window">한국시간</div></div><div class="tile"><div>조회 공시</div><div class="metric" id="total">—</div><div class="small">해당 기간 전체 공시</div></div><div class="tile"><div>검토 후보</div><div class="metric" id="review-count">—</div><div class="small">의료기기·바이오 분야 우선 확인</div></div><div class="tile"><div>미분류 후보</div><div class="metric" id="other-count">—</div><div class="small">업종과 기사 가치 추가 확인</div></div></section>
+<section class="overview" aria-label="조회 현황"><div class="tile"><div>마지막 성공 조회</div><div class="metric" id="checked">—</div><div class="small" id="collected"></div><div class="small" id="window">한국시간</div></div><div class="tile"><div>조회 공시</div><div class="metric" id="total">—</div><div class="small">해당 기간 전체 공시</div></div><div class="tile"><div>검토 후보</div><div class="metric" id="review-count">—</div><div class="small">의료기기·바이오 분야 우선 확인</div></div><div class="tile"><div>미분류 후보</div><div class="metric" id="other-count">—</div><div class="small">업종과 기사 가치 추가 확인</div></div></section>
 <p id="notice" class="notice" role="status"></p>
 <div class="workspace">
 <section class="panel" aria-labelledby="queue-title"><div class="panelhead"><div class="headrow"><h2 id="queue-title">공시 후보</h2><span id="results" class="small" aria-live="polite"></span></div><div class="filters">
@@ -395,7 +395,7 @@ function expired(value) {
 }
 let sourceMessage = dataset ? '저장된 조회 결과입니다. 최신 결과를 확인하거나 새 JSON을 가져올 수 있습니다.' : '수집 결과를 불러오면 공시 후보와 마지막 성공 시각이 표시됩니다.';
 let isWarning = !dataset || expired(dataset);
-if (dataset && isWarning) sourceMessage+=' · 마지막 성공 조회 후 90분 이상 경과';
+if (dataset && isWarning) sourceMessage+=' · 공시 수집 후 90분 이상 경과';
 const statuses = ['미검토','원문 확인 중','발제 후보','검토 완료','제외'];
 function element(tag, text, cls) {
   const node = document.createElement(tag);
@@ -415,8 +415,10 @@ function renderNotice() {
   $('notice').replaceChildren(element('span', sourceMessage));
   if (isWarning) $('notice').append(link('수집 결과 열기', repoResult));
 }
+let buttonCheckedAt = 0;
 function renderMetrics() {
-  $('checked').textContent = dataset ? time.format(new Date(dataset.generated_at_kst)) : '—';
+  $('checked').textContent = dataset ? time.format(Math.max(buttonCheckedAt, Date.parse(dataset.generated_at_kst))) : '—';
+  $('collected').textContent = dataset ? '공시 수집 성공 ' + time.format(new Date(dataset.generated_at_kst)) : '';
   $('window').textContent = dataset ? dataset.window.join(' ~ ') : '한국시간';
   $('total').textContent = dataset ? number.format(dataset.total_disclosures) : '—';
   $('review-count').textContent = dataset ? number.format(dataset.candidates.filter(row => row.group === 'review').length) : '—';
@@ -588,10 +590,10 @@ function install(data, origin) {
   const ok=save(dataKey,normalized);
   sourceMessage=origin + (ok?'':' · 브라우저 저장 불가');
   isWarning=expired(normalized);
-  if (isWarning) sourceMessage+=' · 마지막 성공 조회 후 90분 이상 경과';
+  if (isWarning) sourceMessage+=' · 공시 수집 후 90분 이상 경과';
   refreshView();
 }
-async function refreshData() {
+async function refreshData(fromButton = false) {
   const btn=$('refresh');btn.disabled=true;
   try {
     if (location.protocol==='file:') throw new Error('로컬 파일에서는 GitHub 수집 결과 JSON을 가져와 갱신할 수 있습니다.');
@@ -600,8 +602,13 @@ async function refreshData() {
     const data=await response.json();
     if (!response.ok) throw new Error('최신 결과를 읽지 못했습니다.');
     if (dataset?.generated_at_kst===data.generated_at_kst) {
-      showNotice(expired(dataset)?'마지막 성공 조회 후 90분 이상 경과했습니다.':'최신 수집 결과를 표시합니다.',expired(dataset));
+      validate(data);
+      showNotice(expired(dataset)?'공시 수집 후 90분 이상 경과했습니다.':'최신 수집 결과를 표시합니다.',expired(dataset));
     } else install(data,'최신 수집 결과를 불러왔습니다.');
+    if (fromButton && dataset?.generated_at_kst === data.generated_at_kst) {
+      buttonCheckedAt = Date.now();
+      renderMetrics();
+    }
   } catch(error) {
     const hint=error instanceof SyntaxError||error instanceof TypeError||error.name==='TimeoutError'
       ? '자동 연결을 확인할 수 없습니다. GitHub 수집 결과 JSON을 가져올 수 있습니다.' : error.message;
@@ -624,7 +631,7 @@ $('file').addEventListener('change',async event=>{
   } catch (error) { showNotice(error instanceof SyntaxError?'JSON 파일 형식이 올바르지 않습니다.':error.message,true); }
   finally {event.target.value='';}
 });
-$('refresh').addEventListener('click',refreshData);
+$('refresh').addEventListener('click',()=>refreshData(true));
 refreshView();
 if (location.protocol!=='file:') { refreshData(); setInterval(refreshData, 60000); }
 </script>
